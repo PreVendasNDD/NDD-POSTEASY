@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>API Studio (Leigo-friendly)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="dot"></div>
+        <div>
+          <div class="brand-title">API Studio</div>
+          <div class="brand-sub">visual • simples • direto</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">1) Importar arquivo</div>
+        <label class="file-btn">
+          <input id="fileInput" type="file" accept=".json,application/json" />
+          Importar Collection (Postman JSON)
+        </label>
+        <div class="hint" id="collectionMeta">Nenhum arquivo importado.</div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">2) Conexão</div>
+
+        <div class="tabs">
+          <button class="tab active" data-tab="env">Endereço</button>
+          <button class="tab" data-tab="auth">Token</button>
+        </div>
+
+        <div class="tabpane active" id="tab-env">
+          <div class="field">
+            <label>Base URL</label>
+            <input id="baseUrl" type="text" placeholder="ex: https://api.seudominio.com" />
+            <div class="hint">No seu arquivo, normalmente é <code>{{baseUrl}}</code>.</div>
+          </div>
+
+          <div class="field">
+            <label>Variáveis (opcional)</label>
+            <textarea id="envVars" rows="5" placeholder='Exemplo:
+{
+  "baseUrl": "https://...",
+  "enterpriseId": "123"
+}'></textarea>
+            <div class="hint">Você pode usar <code>{{nome}}</code> no URL/Body.</div>
+          </div>
+
+          <button id="saveEnv" class="btn primary w100">Salvar endereço</button>
+          <div class="hint ok" id="envSaved" style="display:none;">Endereço salvo ✅</div>
+        </div>
+
+        <div class="tabpane" id="tab-auth">
+          <div class="field">
+            <label>Tipo</label>
+            <select id="authType">
+              <option value="none">Sem autenticação</option>
+              <option value="bearer">Bearer Token</option>
+              <option value="oauth2_client_credentials">OAuth2 (Client Credentials)</option>
+              <option value="api_key">API Key</option>
+              <option value="basic">Basic Auth</option>
+            </select>
+          </div>
+
+          <div id="auth-bearer" class="authbox" style="display:none;">
+            <div class="field">
+              <label>Token</label>
+              <input id="bearerToken" type="password" placeholder="cole o token aqui" />
+            </div>
+            <button id="useBearer" class="btn primary w100">Usar token</button>
+          </div>
+
+          <div id="auth-oauth2" class="authbox" style="display:none;">
+            <div class="grid2">
+              <div class="field">
+                <label>Token Name</label>
+                <input id="tokenName" type="text" value="Client_token" />
+              </div>
+              <div class="field">
+                <label>Grant Type</label>
+                <input type="text" value="client_credentials" disabled />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Access Token URL</label>
+              <input id="tokenUrl" type="text" placeholder="https://auth.../connect/token" />
+            </div>
+
+            <div class="grid2">
+              <div class="field">
+                <label>Client ID</label>
+                <input id="clientId" type="text" placeholder="..." />
+              </div>
+              <div class="field">
+                <label>Client Secret</label>
+                <input id="clientSecret" type="password" placeholder="..." />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Scope (opcional)</label>
+              <input id="scope" type="text" placeholder="ex: ndd-elog-api" />
+            </div>
+
+            <div class="field">
+              <label>Client Authentication</label>
+              <select id="clientAuth">
+                <option value="basic">Send as Basic Auth header</option>
+                <option value="body">Send client credentials in body</option>
+              </select>
+              <div class="hint">Igual ao Postman: normalmente <b>Basic</b>.</div>
+            </div>
+
+            <button id="getToken" class="btn primary w100">Gerar token</button>
+            <div class="hint" id="tokenStatus">Nenhum token gerado.</div>
+          </div>
+
+          <div id="auth-api-key" class="authbox" style="display:none;">
+            <div class="grid2">
+              <div class="field">
+                <label>Header (chave)</label>
+                <input id="apiKeyHeader" type="text" value="x-api-key" />
+              </div>
+              <div class="field">
+                <label>Valor</label>
+                <input id="apiKeyValue" type="password" placeholder="..." />
+              </div>
+            </div>
+            <button id="useApiKey" class="btn primary w100">Usar API Key</button>
+          </div>
+
+          <div id="auth-basic" class="authbox" style="display:none;">
+            <div class="grid2">
+              <div class="field">
+                <label>Usuário</label>
+                <input id="basicUser" type="text" placeholder="..." />
+              </div>
+              <div class="field">
+                <label>Senha</label>
+                <input id="basicPass" type="password" placeholder="..." />
+              </div>
+            </div>
+            <button id="useBasic" class="btn primary w100">Usar Basic Auth</button>
+          </div>
+
+          <div class="card warn">
+            <div class="card-title">Atenção (segurança)</div>
+            <div class="card-body">
+              Em um site estático, o <b>Client Secret</b> fica no navegador. Use apenas em ambientes controlados.
+              Para produção com segurança, use um backend/proxy.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section grow">
+        <div class="section-title">3) Endpoints</div>
+        <input id="search" class="search" placeholder="buscar endpoint..." />
+        <div id="tree" class="tree"></div>
+      </div>
+
+      <div class="footer">
+        <div class="hint">Feito para usuários leigos: selecione, preencha e envie.</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumbs" id="crumbs">Nenhum endpoint selecionado</div>
+        <div class="topbar-actions">
+          <button id="clearAll" class="btn ghost">Limpar</button>
+          <button id="savePreset" class="btn ghost">Salvar predefinição</button>
+          <button id="loadPreset" class="btn ghost">Carregar predefinição</button>
+        </div>
+      </header>
+
+      <section class="work">
+        <div class="panel">
+          <div class="panel-title">Requisição</div>
+
+          <div class="reqline">
+            <span class="pill" id="methodPill">—</span>
+            <input id="urlPreview" class="url" type="text" placeholder="Selecione um endpoint..." />
+            <button id="send" class="btn primary">Enviar</button>
+          </div>
+
+          <div class="subtabs">
+            <button class="subtab active" data-subtab="params">Campos</button>
+            <button class="subtab" data-subtab="headers">Headers</button>
+            <button class="subtab" data-subtab="raw">Raw</button>
+          </div>
+
+          <div class="subpane active" id="sub-params">
+            <div id="paramsArea" class="form"></div>
+          </div>
+
+          <div class="subpane" id="sub-headers">
+            <div class="hint">Você pode adicionar/editar headers abaixo.</div>
+            <div id="headersArea" class="kv"></div>
+            <button id="addHeader" class="btn ghost">+ Adicionar header</button>
+          </div>
+
+          <div class="subpane" id="sub-raw">
+            <div class="grid2">
+              <div class="field">
+                <label>Body (JSON)</label>
+                <textarea id="rawBody" rows="14" placeholder="{}"></textarea>
+              </div>
+              <div class="field">
+                <label>Query (opcional)</label>
+                <textarea id="rawQuery" rows="14" placeholder='Exemplo:
+{
+  "select": "",
+  "expand": ""
+}'></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="card note">
+            <div class="card-title">Dica</div>
+            <div class="card-body">
+              Se o endpoint tiver <b>:param</b> no caminho, ele aparecerá em “Campos”. Query string também.
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Resposta</div>
+          <div class="respmeta" id="respMeta">—</div>
+          <pre class="resp" id="respBox">{}</pre>
+        </div>
+      </section>
+
+      <div class="toast" id="toast"></div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
